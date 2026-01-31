@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>PULZZE BETA — Cultural Asset Trading</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+<style>
+/* === VARIABLES === */
+:root {
+  --primary: #8B5CF6;
+  --primary-light: #A78BFA;
+  --primary-dark: #7C3AED;
+  --secondary: #EC4899;
+  --secondary-light: #F472B6;
+  --accent: #10B981;
+  --accent-light: #34D399;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --dark-1: #0A0A14;
+  --dark-2: #11111E;
+  --dark-3: #1A1A2E;
+  --dark-4: #252542;
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.15);
+  --glow-primary: 0 0 40px rgba(139, 92, 246, 0.5);
+  --glow-secondary: 0 0 40px rgba(236, 72, 153, 0.5);
+  --glow-accent: 0 0 40px rgba(16, 185, 129, 0.4);
+  --sidebar-width: 88px;
+  --expanded-sidebar: 320px;
+}
+
+/* === ANIMATIONS === */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-10px) rotate(1deg); }
+  66% { transform: translateY(-5px) rotate(-1deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { 
+    opacity: 1;
+    box-shadow: var(--glow-primary);
+  }
+  50% { 
+    opacity: 0.8;
+    box-shadow: 0 0 60px rgba(139, 92, 246, 0.7);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+@keyframes slideUp {
+  from { 
+    transform: translateY(30px); 
+    opacity: 0; 
+  }
+  to { 
+    transform: translateY(0); 
+    opacity: 1; 
+  }
+}
+
+@keyframes scaleIn {
+  from { 
+    transform: scale(0.95); 
+    opacity: 0; 
+  }
+  to { 
+    transform: scale(1); 
+    opacity: 1; 
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ripple {
+  0% { 
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% { 
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@keyframes particleFloat {
+  0% { 
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { 
+    transform: translateY(-100px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes textGlow {
+  0%, 100% { 
+    text-shadow: 0 0 10px currentColor;
+  }
+  50% { 
+    text-shadow: 0 0 20px currentColor, 0 0 30px currentColor;
+  }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* === BASE STYLES === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: 
+    radial-gradient(circle at 10% 20%, var(--dark-1) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, var(--dark-3) 0%, transparent 40%),
+    linear-gradient(135deg, var(--dark-1) 0%, var(--dark-2) 50%, var(--dark-3) 100%);
+  color: #fff;
+  overflow: hidden;
+  height: 100vh;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.2) 0%, transparent 60%),
+    radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 60%),
+    radial-gradient(circle at 40% 40%, rgba(16, 185, 129, 0.1) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: -2;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.02' fill-rule='evenodd'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* === UTILITY CLASSES === */
+.gradient-text {
+  background: linear-gradient(90deg, var(--secondary), var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: textGlow 3s ease-in-out infinite;
+}
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shadow-glow {
+  box-shadow: var(--glow-primary);
+}
+
+.up { 
+  color: var(--accent-light);
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.down { 
+  color: var(--danger);
+  text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+.pulse { 
+  animation: pulse-glow 2s infinite;
+}
+
+.fade-in { 
+  animation: fadeIn 0.5s ease;
+}
+
+.float { 
+  animation: float 6s ease-in-out infinite;
+}
+
+/* === IMPROVEMENT 1: REFRESH BUTTON === */
+.refresh-btn {
+  position: fixed;
+  top: 30px;
+  right: 120px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  z-index: 100;
+  transition: all 0.3s;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.refresh-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: rotate(180deg) scale(1.1);
+  border-color: var(--primary);
+}
+
+.refresh-btn i {
+  font-size: 20px;
+  transition: transform 0.3s;
+}
+
+.refresh-btn:hover i {
+  transform: rotate(180deg);
+}
+
+.refresh-btn.loading i {
+  animation: spin 1s linear infinite;
+}
+
+/* === APP LAYOUT === */
+.app {
+  display: flex;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* === SIDEBAR MINIMALIST === */
+.sidebar {
+  width: var(--sidebar-width);
+  background: rgba(10, 10, 20, 0.8);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+  z-index: 100;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  padding: 24px 0;
+}
+
+.sidebar:hover {
+  width: var(--expanded-sidebar);
+  box-shadow: 20px 0 40px rgba(0, 0, 0, 0.4);
+}
+
+.sidebar-content {
+  width: 280px;
+  padding: 0 20px;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-content::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
+}
+
+/* Logo Compact */
+.logo-compact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+.logo-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: var(--glow-primary);
+}
+
+.logo-icon:hover {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 0 50px rgba(139, 92, 246, 0.7);
+}
+
+.logo-expanded {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin-left: 12px;
+}
+
+.sidebar:hover .logo-expanded {
+  display: flex;
+}
+
+.sidebar:hover .logo-icon {
+  transform: scale(0.9);
+}
+
+.logo-text {
+  font-size: 28px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--secondary), var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.beta-badge {
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: #000;
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  margin-left: 8px;
+}
+
+/* Menu Items */
+.menu-section {
+  margin-bottom: 32px;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all 0.3s 0.1s;
+}
+
+.sidebar:hover .menu-section {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.menu-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0.5;
+  margin-bottom: 16px;
+  padding-left: 16px;
+  display: none;
+}
+
+.sidebar:hover .menu-label {
+  display: block;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 16px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.menu-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(to bottom, var(--primary), var(--secondary));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(4px);
+}
+
+.menu-item:hover::before {
+  opacity: 1;
+}
+
+.menu-item.active {
+  background: linear-gradient(135deg, 
+    rgba(139, 92, 246, 0.15), 
+    rgba(236, 72, 153, 0.1));
+  transform: translateX(4px);
+}
+
+.menu-item.active::before {
+  opacity: 1;
+}
+
+.menu-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  opacity: 0.8;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.menu-item:hover .menu-icon {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.menu-item.active .menu-icon {
+  opacity: 1;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.menu-text {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  margin-left: 16px;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: all 0.3s 0.1s;
+}
+
+.sidebar:hover .menu-text {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.menu-badge {
+  background: var(--accent);
+  color: #000;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 900;
+  min-width: 20px;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0);
+  transition: all 0.3s 0.2s;
+}
+
+.sidebar:hover .menu-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.menu-badge.pulse {
+  animation: pulse-glow 2s infinite;
+}
+
+/* Create Button */
+.create-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--secondary), var(--primary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin: 24px auto;
+  box-shadow: var(--glow-secondary);
+}
+
+.create-btn:hover {
+  transform: scale(1.1) rotate(90deg);
+  box-shadow: 0 0 40px rgba(236, 72, 153, 0.7);
+}
+
+.create-expanded {
+  display: none;
+  margin-left: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sidebar:hover .create-expanded {
+  display: block;
+}
+
+/* === MAIN FEED === */
+.main-feed {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Feed Container */
+.feed-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.feed-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* Video Card */
+.video-card {
+  width: 100%;
+  height: 100vh;
+  scroll-snap-align: start;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Video Container */
+.video-container {
+  position: relative;
+  width: 85%;
+  max-width: 380px;
+  height: 82vh;
+  border-radius: 32px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.video-container::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  background: linear-gradient(45deg, 
+    var(--primary), 
+    var(--secondary), 
+    var(--accent));
+  border-radius: 36px;
+  z-index: -1;
+  opacity: 0.3;
+  filter: blur(30px);
+  animation: pulse-glow 4s ease-in-out infinite;
+}
+
+/* Video Player */
+.video-player {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 32px;
+}
+
+/* Video Overlay */
+.video-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.4) 30%,
+    transparent 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Audio Control */
+.audio-control {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  z-index: 10;
+}
+
+.audio-control:hover {
+  background: rgba(0, 0, 0, 0.8);
+  transform: scale(1.1);
+}
+
+/* Heart Animation */
+.heart-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  pointer-events: none;
+}
+
+.heart-animation {
+  font-size: 90px;
+  color: var(--secondary);
+  opacity: 0;
+  transform: scale(0);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-shadow: 
+    0 0 20px var(--secondary),
+    0 0 40px var(--secondary);
+  filter: drop-shadow(0 0 15px var(--secondary));
+}
+
+.heart-animation.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Ripple Effect */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(236, 72, 153, 0.3);
+  transform: scale(0);
+  animation: ripple 0.6s linear;
+  pointer-events: none;
+}
+
+/* === IMPROVEMENT 2: ACTION BUTTONS MINIMALIST === */
+.action-buttons {
+  position: absolute;
+  right: 20px;
+  bottom: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  z-index: 10;
+}
+
+.action-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.action-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.action-btn:hover {
+  transform: scale(1.12);
+  border-color: var(--primary);
+}
+
+.action-btn:hover::before {
+  opacity: 0.2;
+}
+
+.action-btn i {
+  font-size: 18px;
+  margin-bottom: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+.action-btn .count {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.9;
+  position: relative;
+  z-index: 1;
+}
+
+.action-btn.liked {
+  color: var(--secondary);
+}
+
+.action-btn.liked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--secondary);
+  opacity: 0.1;
+  border-radius: 50%;
+}
+
+/* === IMPROVEMENT 2: CONTENT INFO MINIMALIST === */
+.content-info {
+  position: absolute;
+  left: 20px;
+  bottom: 30px;
+  width: 65%;
+  z-index: 10;
+  animation: slideUp 0.5s ease-out 0.2s both;
+}
+
+/* Creator Info */
+.creator-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.creator-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: white;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.creator-details {
+  flex: 1;
+}
+
+.creator-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 1px;
+}
+
+.creator-follow {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.follow-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  min-width: 60px;
+}
+
+.follow-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+/* Caption */
+.video-caption {
+  font-size: 14px;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  font-weight: 400;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hashtag {
+  color: var(--primary-light);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hashtag:hover {
+  text-decoration: underline;
+}
+
+/* Price Section */
+.price-section {
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(20px);
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.price-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.3), 
+    transparent);
+}
+
+.price-info {
+  flex: 1;
+}
+
+.price-label {
+  font-size: 11px;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+
+.price-value {
+  font-size: 26px;
+  font-weight: 800;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.price-symbol {
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+.price-amount {
+  background: linear-gradient(135deg, var(--primary-light), white);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 10px rgba(139, 92, 246, 0.3);
+}
+
+.price-change {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 16px;
+  margin-left: 8px;
+  backdrop-filter: blur(10px);
+}
+
+.volume-info {
+  text-align: right;
+}
+
+.volume-label {
+  font-size: 11px;
+  opacity: 0.7;
+  margin-bottom: 2px;
+}
+
+.volume-value {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Trade Buttons */
+.trade-buttons {
+  display: flex;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.trade-buttons.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.trade-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.trade-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.1), 
+    transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.trade-btn:hover::before {
+  opacity: 1;
+}
+
+.trade-btn.buy {
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: #000;
+}
+
+.trade-btn.buy:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 10px 30px rgba(16, 185, 129, 0.4),
+    0 0 30px rgba(16, 185, 129, 0.3);
+}
+
+.trade-btn.sell {
+  background: linear-gradient(135deg, var(--danger), #DC2626);
+  color: #fff;
+}
+
+.trade-btn.sell:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 10px 30px rgba(239, 68, 68, 0.4),
+    0 0 30px rgba(239, 68, 68, 0.3);
+}
+
+/* Progress Bar */
+.progress-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: 20;
+  border-radius: 0 0 32px 32px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, 
+    var(--primary), 
+    var(--secondary),
+    var(--accent));
+  border-radius: 0 0 32px 32px;
+  transition: width 0.1s linear;
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.3), 
+    transparent);
+  animation: shimmer 2s infinite linear;
+}
+
+/* === IMPROVEMENT 3: VIDEO SEEKER === */
+.video-seeker {
+  position: absolute;
+  bottom: 60px;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  z-index: 15;
+  opacity: 0;
+  transition: opacity 0.3s;
+  cursor: pointer;
+}
+
+.video-container:hover .video-seeker {
+  opacity: 1;
+}
+
+.seeker-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, 
+    var(--primary), 
+    var(--secondary));
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+.seeker-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.3s;
+  cursor: grab;
+}
+
+.video-container:hover .seeker-thumb {
+  opacity: 1;
+}
+
+.seeker-thumb:active {
+  cursor: grabbing;
+}
+
+.seeker-time {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 2px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.video-seeker:hover .seeker-time {
+  opacity: 1;
+}
+
+/* === OVERLAY SYSTEM === */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  display: none;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.overlay.active {
+  display: block;
+}
+
+.overlay-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 500px;
+  max-height: 85vh;
+  background: linear-gradient(180deg, 
+    rgba(26, 26, 46, 0.95), 
+    rgba(15, 15, 35, 0.98));
+  border-radius: 32px;
+  padding: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 30px 60px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  animation: scaleIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.overlay-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, 
+    var(--primary), 
+    var(--secondary),
+    var(--accent));
+  z-index: 1;
+}
+
+.overlay-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  position: relative;
+  z-index: 2;
+}
+
+.overlay-title {
+  font-size: 24px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #fff, #aaa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.close-overlay {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.close-overlay:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: rotate(90deg);
+}
+
+/* === CREATE MODAL === */
+.create-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(20px);
+  z-index: 2000;
+  animation: fadeIn 0.3s ease;
+}
+
+.create-modal.active {
+  display: block;
+}
+
+.create-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 600px;
+  background: linear-gradient(180deg, 
+    rgba(26, 26, 46, 0.95), 
+    rgba(15, 15, 35, 0.98));
+  border-radius: 32px;
+  padding: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 40px 80px -12px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.create-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.create-header h2 {
+  font-size: 32px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--secondary), var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 12px;
+}
+
+.create-header p {
+  opacity: 0.7;
+  font-size: 14px;
+}
+
+/* === TOAST NOTIFICATION === */
+.toast {
+  position: fixed;
+  top: 30px;
+  right: 30px;
+  background: linear-gradient(135deg, 
+    rgba(139, 92, 246, 0.9), 
+    rgba(236, 72, 153, 0.9));
+  color: #fff;
+  padding: 18px 24px;
+  border-radius: 20px;
+  font-weight: 600;
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.4),
+    0 0 40px rgba(139, 92, 246, 0.4);
+  z-index: 3000;
+  max-width: 350px;
+  animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border-left: 4px solid var(--accent);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* === AI ASSISTANT === */
+.ai-assistant {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, 
+    var(--primary), 
+    var(--secondary),
+    var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 500;
+  box-shadow: 
+    0 15px 40px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(139, 92, 246, 0.5),
+    0 0 60px rgba(236, 72, 153, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  animation: float 6s ease-in-out infinite;
+  transition: all 0.3s;
+}
+
+.ai-assistant:hover {
+  transform: scale(1.15);
+  box-shadow: 
+    0 20px 50px rgba(0, 0, 0, 0.6),
+    0 0 60px rgba(139, 92, 246, 0.7),
+    0 0 80px rgba(236, 72, 153, 0.5);
+}
+
+.ai-assistant i {
+  font-size: 30px;
+  background: linear-gradient(135deg, #fff, #ddd);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textGlow 3s ease-in-out infinite;
+}
+
+/* === PARTICLE EFFECT === */
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 70px;
+  }
+  
+  .sidebar:hover {
+    width: 280px;
+  }
+  
+  .video-container {
+    width: 95%;
+    height: 80vh;
+    border-radius: 28px;
+  }
+  
+  .action-buttons {
+    right: 15px;
+    bottom: 180px;
+  }
+  
+  .content-info {
+    left: 15px;
+    bottom: 25px;
+    width: calc(100% - 90px);
+  }
+  
+  .refresh-btn {
+    top: 20px;
+    right: 90px;
+    width: 44px;
+    height: 44px;
+  }
+  
+  .ai-assistant {
+    width: 60px;
+    height: 60px;
+    bottom: 20px;
+    right: 20px;
+  }
+}
+
+/* === LOADING SCREEN === */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--dark-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.5s ease;
+}
+
+.loading-content {
+  text-align: center;
+}
+
+.pulzze-loader {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, 
+    var(--primary), 
+    var(--secondary),
+    var(--accent),
+    var(--primary));
+  animation: spin 1.5s linear infinite;
+  margin-bottom: 30px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pulzze-loader::before {
+  content: '';
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--dark-1);
+}
+
+.pulzze-loader::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, 
+    var(--primary), 
+    var(--secondary),
+    var(--accent),
+    var(--primary));
+  filter: blur(30px);
+  opacity: 0.5;
+  animation: spin 2s linear infinite reverse;
+}
+
+.loading-text {
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(135deg, 
+    var(--primary), 
+    var(--secondary),
+    var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textGlow 2s ease-in-out infinite;
+}
+</style>
+</head>
+
+<body>
+<!-- Loading Screen -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-content">
+    <div class="pulzze-loader"></div>
+    <div class="loading-text">PULZZE</div>
+    <div style="margin-top: 20px; font-size: 14px; opacity: 0.7;">
+      Loading premium experience...
+    </div>
+  </div>
+</div>
+
+<!-- IMPROVEMENT 1: Refresh Button -->
+<div class="refresh-btn" id="refreshBtn" title="Refresh feed sesuai preferensimu">
+  <i class="fas fa-sync-alt"></i>
+</div>
+
+<!-- Main App -->
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-content">
+      <!-- Logo -->
+      <div class="logo-compact">
+        <div class="logo-icon">P</div>
+        <div class="logo-expanded">
+          <div class="logo-text">PULZZE</div>
+          <div class="beta-badge">BETA</div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="menu-section">
+        <div class="menu-label">NAVIGASI</div>
+        <div class="menu-item active" data-view="feed">
+          <div class="menu-icon"><i class="fas fa-home"></i></div>
+          <div class="menu-text">For You</div>
+          <div class="menu-badge pulse">LIVE</div>
+        </div>
+        <div class="menu-item" data-view="discover">
+          <div class="menu-icon"><i class="fas fa-compass"></i></div>
+          <div class="menu-text">Discover</div>
+        </div>
+        <div class="menu-item" data-view="trending">
+          <div class="menu-icon"><i class="fas fa-fire"></i></div>
+          <div class="menu-text">Trending</div>
+        </div>
+        <div class="menu-item" data-view="following">
+          <div class="menu-icon"><i class="fas fa-user-friends"></i></div>
+          <div class="menu-text">Following</div>
+          <div class="menu-badge">24</div>
+        </div>
+      </div>
+
+      <!-- Market -->
+      <div class="menu-section">
+        <div class="menu-label">MARKET</div>
+        <div class="menu-item" data-view="leaderboard">
+          <div class="menu-icon"><i class="fas fa-trophy"></i></div>
+          <div class="menu-text">Leaderboard</div>
+        </div>
+        <div class="menu-item" data-view="portfolio">
+          <div class="menu-icon"><i class="fas fa-chart-line"></i></div>
+          <div class="menu-text">Portfolio</div>
+          <div class="menu-badge up">+12.5%</div>
+        </div>
+        <div class="menu-item" data-view="watchlist">
+          <div class="menu-icon"><i class="fas fa-star"></i></div>
+          <div class="menu-text">Watchlist</div>
+        </div>
+        <div class="menu-item" data-view="analytics">
+          <div class="menu-icon"><i class="fas fa-chart-bar"></i></div>
+          <div class="menu-text">Analytics</div>
+        </div>
+      </div>
+
+      <!-- Social -->
+      <div class="menu-section">
+        <div class="menu-label">SOSIAL</div>
+        <div class="menu-item" data-view="messages">
+          <div class="menu-icon"><i class="fas fa-envelope"></i></div>
+          <div class="menu-text">Messages</div>
+          <div class="menu-badge">5</div>
+        </div>
+        <div class="menu-item" data-view="notifications">
+          <div class="menu-icon"><i class="fas fa-bell"></i></div>
+          <div class="menu-text">Notifications</div>
+          <div class="menu-badge pulse">3</div>
+        </div>
+        <div class="menu-item" data-view="friends">
+          <div class="menu-icon"><i class="fas fa-users"></i></div>
+          <div class="menu-text">Friends</div>
+        </div>
+        <div class="menu-item" data-view="groups">
+          <div class="menu-icon"><i class="fas fa-user-group"></i></div>
+          <div class="menu-text">Groups</div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="menu-section">
+        <div class="menu-label">CONTENT</div>
+        <div class="menu-item" data-view="saved">
+          <div class="menu-icon"><i class="fas fa-bookmark"></i></div>
+          <div class="menu-text">Saved</div>
+        </div>
+        <div class="menu-item" data-view="history">
+          <div class="menu-icon"><i class="fas fa-history"></i></div>
+          <div class="menu-text">History</div>
+        </div>
+        <div class="menu-item" data-view="liked">
+          <div class="menu-icon"><i class="fas fa-heart"></i></div>
+          <div class="menu-text">Liked</div>
+        </div>
+      </div>
+
+      <!-- Account -->
+      <div class="menu-section">
+        <div class="menu-label">AKUN</div>
+        <div class="menu-item" data-view="profile">
+          <div class="menu-icon"><i class="fas fa-user"></i></div>
+          <div class="menu-text">Profile</div>
+        </div>
+        <div class="menu-item" data-view="wallet">
+          <div class="menu-icon"><i class="fas fa-wallet"></i></div>
+          <div class="menu-text">Wallet</div>
+          <div class="menu-badge">4.2K</div>
+        </div>
+        <div class="menu-item" data-view="settings">
+          <div class="menu-icon"><i class="fas fa-cog"></i></div>
+          <div class="menu-text">Settings</div>
+        </div>
+        <div class="menu-item" data-view="help">
+          <div class="menu-icon"><i class="fas fa-question-circle"></i></div>
+          <div class="menu-text">Help & Support</div>
+        </div>
+      </div>
+
+      <!-- Create Button -->
+      <div class="create-btn" id="createBtn">
+        <i class="fas fa-plus"></i>
+        <span class="create-expanded">Create Content</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Feed -->
+  <div class="main-feed">
+    <div class="feed-container" id="feedContainer">
+      <!-- Video cards will be inserted here -->
+    </div>
+  </div>
+</div>
+
+<!-- Overlays -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Create Modal -->
+<div class="create-modal" id="createModal">
+  <div class="create-content glass">
+    <div class="create-header">
+      <h2>Create Content</h2>
+      <p>Upload video dan tokenize konten Anda</p>
+    </div>
+    <div style="text-align: center; padding: 40px 20px;">
+      <div style="font-size: 64px; margin-bottom: 20px;">🎬</div>
+      <div style="margin-bottom: 30px;">
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">
+          Coming Soon
+        </div>
+        <div style="opacity: 0.7;">
+          Fitur upload content akan segera hadir
+        </div>
+      </div>
+      <button class="trade-btn buy" style="width: 200px;" onclick="closeCreateModal()">
+        OK, Mengerti
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- AI Assistant -->
+<div class="ai-assistant" id="aiAssistant">
+  <i class="fas fa-robot"></i>
+</div>
+
+<script>
+// === DATA TREN INDONESIA ===
+const indonesianTrends = [
+  {
+    id: 1,
+    video: "v1.mp4",
+    title: "Rebahan Sambil Trading",
+    creator: "@trader_malas",
+    tag: "#RebahanFYB",
+    price: 245.80,
+    change: 12.5,
+    description: "Dari rebahan bisa profit, gaya trading anak muda kekinian yang lagi viral di TikTok!",
+    likes: 3450,
+    comments: 420,
+    shares: 180,
+    volume: "1.2M PULZ",
+    audio: true
+  },
+  {
+    id: 2,
+    video: "v2.mp4",
+    title: "Makan Siang Trader Pro",
+    creator: "@foodie_trader",
+    tag: "#LunchBreakFYB",
+    price: 182.30,
+    change: 8.2,
+    description: "Sambil makan siang, sambil cari profit di pasar. Multitasking level expert! 🍱📈",
+    likes: 2890,
+    comments: 310,
+    shares: 95,
+    volume: "890K PULZ",
+    audio: true
+  },
+  {
+    id: 3,
+    video: "v3.mp4",
+    title: "Coffee & Charts Morning",
+    creator: "@coffee_charts",
+    tag: "#KopiTrader",
+    price: 312.75,
+    change: 15.3,
+    description: "Kopi pagi ditemani analisis teknikal yang akurat. Ritual trader sukses! ☕📊",
+    likes: 4210,
+    comments: 560,
+    shares: 240,
+    volume: "2.1M PULZ",
+    audio: true
+  },
+  {
+    id: 4,
+    video: "v4.mp4",
+    title: "Trading From Beach View",
+    creator: "@sunset_trades",
+    tag: "#BeachTrader",
+    price: 156.40,
+    change: 6.8,
+    description: "Remote working level extreme, trading dari pantai dengan view sunset. Living the dream! 🌅",
+    likes: 2340,
+    comments: 290,
+    shares: 120,
+    volume: "760K PULZ",
+    audio: true
+  },
+  {
+    id: 5,
+    video: "v5.mp4",
+    title: "Midnight Trading Session",
+    creator: "@night_trader",
+    tag: "#NightOwlFYB",
+    price: 198.90,
+    change: -3.2,
+    description: "Market global buka, kita siap dengan analisis mendalam. Profit doesn't sleep! 🌙",
+    likes: 1890,
+    comments: 210,
+    shares: 85,
+    volume: "540K PULZ",
+    audio: false
+  },
+  {
+    id: 6,
+    video: "v6.mp4",
+    title: "Family Trader Goals",
+    creator: "@dad_trader",
+    tag: "#FamilyTrading",
+    price: 134.60,
+    change: 18.7,
+    description: "Ajari anak trading sejak dini dengan cara yang fun. Investasi keluarga! 👨‍👩‍👧‍👦",
+    likes: 3120,
+    comments: 380,
+    shares: 160,
+    volume: "980K PULZ",
+    audio: true
+  },
+  {
+    id: 7,
+    video: "v7.mp4",
+    title: "Gym & Trading Discipline",
+    creator: "@gym_charts",
+    tag: "#FitTrader",
+    price: 278.45,
+    change: 5.4,
+    description: "Disiplin di gym, disiplin di trading. Winning combo for success! 💪📈",
+    likes: 3980,
+    comments: 520,
+    shares: 210,
+    volume: "1.5M PULZ",
+    audio: true
+  },
+  {
+    id: 8,
+    video: "v8.mp4",
+    title: "Study Group Trading",
+    creator: "@edu_trader",
+    tag: "#LearnTogetherFYB",
+    price: 221.30,
+    change: 9.1,
+    description: "Belajar trading bersama komunitas yang supportif. Collaboration is key! 👥",
+    likes: 2670,
+    comments: 340,
+    shares: 130,
+    volume: "1.1M PULZ",
+    audio: false
+  },
+  {
+    id: 9,
+    video: "v9.mp4",
+    title: "Petualangan Trader Extreme",
+    creator: "@wild_trades",
+    tag: "#AdventureTrader",
+    price: 189.50,
+    change: 14.2,
+    description: "Trading dari gunung, lembah, dan tempat epic lainnya. Adventure meets profit! ⛰️",
+    likes: 3250,
+    comments: 410,
+    shares: 190,
+    volume: "1.3M PULZ",
+    audio: true
+  },
+  {
+    id: 10,
+    video: "v10.mp4",
+    title: "Viral Dance Challenge",
+    creator: "@dance_trader",
+    tag: "#TradingDance",
+    price: 265.80,
+    change: 22.4,
+    description: "Dance challenge dengan twist trading yang lucu dan edukatif. Viral di TikTok! 💃📈",
+    likes: 5120,
+    comments: 680,
+    shares: 320,
+    volume: "2.8M PULZ",
+    audio: true
+  }
+];
+
+// === IMPROVEMENT 1: ALGORITHM VARIABLES ===
+let userPreferences = {
+  watchedVideos: [],
+  likedCategories: {},
+  watchTime: {},
+  lastRefresh: Date.now()
+};
+
+let algorithmWeights = {
+  watchedSimilarity: 0.4,
+  likedSimilarity: 0.3,
+  trendingScore: 0.2,
+  randomFactor: 0.1
+};
+
+// === ELEMENTS ===
+const feedContainer = document.getElementById('feedContainer');
+const overlay = document.getElementById('overlay');
+const loadingScreen = document.getElementById('loadingScreen');
+const createBtn = document.getElementById('createBtn');
+const createModal = document.getElementById('createModal');
+const aiAssistant = document.getElementById('aiAssistant');
+const refreshBtn = document.getElementById('refreshBtn');
+
+// === STATE ===
+let currentVideo = null;
+let videoElements = [];
+let lastTapTime = 0;
+let isMuted = false;
+
+// === IMPROVEMENT 1: REFRESH FUNCTION ===
+function setupRefreshButton() {
+  refreshBtn.addEventListener('click', async () => {
+    refreshBtn.classList.add('loading');
+    
+    setTimeout(() => {
+      updateUserPreferences();
+      refreshFeedWithAlgorithm();
+      refreshBtn.classList.remove('loading');
+      showToast('🎯 Feed diperbarui berdasarkan preferensimu!');
+      userPreferences.lastRefresh = Date.now();
+    }, 800);
+  });
+}
+
+function updateUserPreferences() {
+  const currentVideo = getCurrentPlayingVideo();
+  if (currentVideo) {
+    const trendId = parseInt(currentVideo.id.replace('video', ''));
+    const trend = indonesianTrends.find(t => t.id === trendId);
+    
+    if (trend) {
+      if (!userPreferences.watchedVideos.includes(trendId)) {
+        userPreferences.watchedVideos.push(trendId);
+      }
+      
+      userPreferences.watchTime[trendId] = (userPreferences.watchTime[trendId] || 0) + 10;
+      
+      const category = trend.tag.toLowerCase().replace('#', '').replace('fyb', '');
+      userPreferences.likedCategories[category] = (userPreferences.likedCategories[category] || 0) + 1;
+    }
+  }
+}
+
+function getCurrentPlayingVideo() {
+  return videoElements.find(video => !video.paused && !video.ended);
+}
+
+function calculateVideoScore(trend, userPrefs) {
+  let score = 0;
+  
+  if (userPrefs.watchedVideos.includes(trend.id)) {
+    score -= 20;
+  }
+  
+  const category = trend.tag.toLowerCase().replace('#', '').replace('fyb', '');
+  const categoryWeight = userPrefs.likedCategories[category] || 0;
+  score += categoryWeight * 15;
+  
+  const engagementScore = (trend.likes + trend.comments * 2) / 1000;
+  score += engagementScore * 10;
+  
+  score += Math.random() * 5;
+  
+  if (userPrefs.watchTime[trend.id]) {
+    const timeSinceWatch = Date.now() - userPrefs.lastRefresh;
+    const hoursSince = timeSinceWatch / (1000 * 60 * 60);
+    if (hoursSince > 24) {
+      score += 10;
+    }
+  }
+  
+  return score;
+}
+
+function refreshFeedWithAlgorithm() {
+  const scoredTrends = indonesianTrends.map(trend => ({
+    trend,
+    score: calculateVideoScore(trend, userPreferences)
+  }));
+  
+  scoredTrends.sort((a, b) => b.score - a.score);
+  const newOrder = scoredTrends.slice(0, 10).map(item => item.trend);
+  reorderFeed(newOrder);
+}
+
+function reorderFeed(newOrder) {
+  const currentScroll = feedContainer.scrollTop;
+  feedContainer.innerHTML = '';
+  
+  newOrder.forEach(trend => {
+    const existingCard = document.querySelector(`.video-card[data-id="${trend.id}"]`);
+    if (existingCard) {
+      feedContainer.appendChild(existingCard);
+    }
+  });
+  
+  feedContainer.scrollTop = currentScroll;
+  videoElements = Array.from(document.querySelectorAll('.video-player'));
+  setupVideoObserver();
+}
+
+// === IMPROVEMENT 3: VIDEO SEEKER ===
+function setupVideoSeeker(video, trendId) {
+  const videoContainer = video.closest('.video-container');
+  
+  const seeker = document.createElement('div');
+  seeker.className = 'video-seeker';
+  seeker.innerHTML = `
+    <div class="seeker-track" id="seekerTrack${trendId}"></div>
+    <div class="seeker-thumb" id="seekerThumb${trendId}"></div>
+    <div class="seeker-time" id="seekerTime${trendId}">0:00</div>
+  `;
+  
+  videoContainer.appendChild(seeker);
+  
+  const seekerTrack = document.getElementById(`seekerTrack${trendId}`);
+  const seekerThumb = document.getElementById(`seekerThumb${trendId}`);
+  const seekerTime = document.getElementById(`seekerTime${trendId}`);
+  
+  video.addEventListener('timeupdate', () => {
+    if (!video.duration) return;
+    
+    const progress = (video.currentTime / video.duration) * 100;
+    seekerTrack.style.width = `${progress}%`;
+    seekerThumb.style.left = `${progress}%`;
+    
+    const currentTime = formatTime(video.currentTime);
+    const duration = formatTime(video.duration);
+    seekerTime.textContent = `${currentTime} / ${duration}`;
+    seekerTime.style.left = `${progress}%`;
+  });
+  
+  seeker.addEventListener('click', (e) => {
+    if (!video.duration) return;
+    
+    const rect = seeker.getBoundingClientRect();
+    const clickPosition = (e.clientX - rect.left) / rect.width;
+    const seekTime = clickPosition * video.duration;
+    
+    video.currentTime = seekTime;
+    
+    seekerTrack.style.transition = 'width 0.2s ease';
+    setTimeout(() => {
+      seekerTrack.style.transition = 'width 0.1s linear';
+    }, 200);
+  });
+  
+  let isDragging = false;
+  
+  seekerThumb.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    isDragging = true;
+    document.addEventListener('mousemove', handleDrag);
+    document.addEventListener('mouseup', stopDrag);
+  });
+  
+  seekerThumb.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    isDragging = true;
+    document.addEventListener('touchmove', handleDrag);
+    document.addEventListener('touchend', stopDrag);
+  });
+  
+  function handleDrag(e) {
+    if (!isDragging || !video.duration) return;
+    
+    const rect = seeker.getBoundingClientRect();
+    const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+    
+    if (!clientX) return;
+    
+    let clickPosition = (clientX - rect.left) / rect.width;
+    clickPosition = Math.max(0, Math.min(1, clickPosition));
+    
+    const seekTime = clickPosition * video.duration;
+    video.currentTime = seekTime;
+    
+    seekerThumb.style.left = `${clickPosition * 100}%`;
+    seekerTrack.style.width = `${clickPosition * 100}%`;
+    
+    const currentTime = formatTime(seekTime);
+    const duration = formatTime(video.duration);
+    seekerTime.textContent = `${currentTime} / ${duration}`;
+    seekerTime.style.left = `${clickPosition * 100}%`;
+  }
+  
+  function stopDrag() {
+    isDragging = false;
+    document.removeEventListener('mousemove', handleDrag);
+    document.removeEventListener('mouseup', stopDrag);
+    document.removeEventListener('touchmove', handleDrag);
+    document.removeEventListener('touchend', stopDrag);
+  }
+  
+  video.addEventListener('ended', () => {
+    setTimeout(() => {
+      seeker.style.opacity = '0';
+    }, 1000);
+  });
+  
+  video.addEventListener('play', () => {
+    seeker.style.opacity = '1';
+  });
+}
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+// === INITIALIZE APP ===
+function initApp() {
+  setTimeout(() => {
+    loadingScreen.style.opacity = '0';
+    setTimeout(() => {
+      loadingScreen.style.display = 'none';
+      generateFeed();
+      setupEventListeners();
+      setupRefreshButton();
+      createParticles();
+      
+      showToast('🎉 Welcome to PULZZE BETA! Start trading trends now!');
+      
+      setTimeout(() => {
+        showToast('🔄 Klik refresh untuk personalisasi feed!');
+      }, 2000);
+    }, 500);
+  }, 2000);
+}
+
+// === CREATE PARTICLE EFFECT ===
+function createParticles() {
+  const particlesContainer = document.createElement('div');
+  particlesContainer.style.position = 'fixed';
+  particlesContainer.style.inset = '0';
+  particlesContainer.style.pointerEvents = 'none';
+  particlesContainer.style.zIndex = '0';
+  document.body.appendChild(particlesContainer);
+
+  for (let i = 0; i < 50; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    
+    particle.style.left = Math.random() * 100 + 'vw';
+    particle.style.top = Math.random() * 100 + 'vh';
+    
+    const size = Math.random() * 4 + 2;
+    const duration = Math.random() * 10 + 10;
+    const delay = Math.random() * 5;
+    
+    particle.style.width = size + 'px';
+    particle.style.height = size + 'px';
+    particle.style.opacity = Math.random() * 0.3 + 0.1;
+    particle.style.animation = `particleFloat ${duration}s ease-in-out ${delay}s infinite`;
+    
+    particlesContainer.appendChild(particle);
+  }
+}
+
+// === GENERATE FEED ===
+function generateFeed() {
+  feedContainer.innerHTML = '';
+  videoElements = [];
+  
+  indonesianTrends.forEach((trend, index) => {
+    const videoCard = document.createElement('div');
+    videoCard.className = 'video-card';
+    videoCard.dataset.id = trend.id;
+    
+    const isUp = trend.change >= 0;
+    
+    videoCard.innerHTML = `
+      <div class="video-container">
+        <!-- Video Player -->
+        <video class="video-player" id="video${trend.id}" 
+               playsinline loop ${trend.audio ? '' : 'muted'}>
+          <source src="${trend.video}" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        
+        <div class="video-overlay"></div>
+        
+        <!-- Audio Control -->
+        <div class="audio-control" id="audio${trend.id}" 
+             onclick="toggleAudio(${trend.id})">
+          <i class="fas fa-volume-${trend.audio ? 'up' : 'mute'}"></i>
+        </div>
+        
+        <!-- Heart Animation Container -->
+        <div class="heart-container">
+          <div class="heart-animation" id="heart${trend.id}">
+            <i class="fas fa-heart"></i>
+          </div>
+        </div>
+        
+        <!-- Action Buttons (Right Side) -->
+        <div class="action-buttons">
+          <div class="action-btn like-btn" data-id="${trend.id}">
+            <i class="fas fa-heart"></i>
+            <span class="count" id="likeCount${trend.id}">${formatNumber(trend.likes)}</span>
+          </div>
+          <div class="action-btn">
+            <i class="fas fa-comment"></i>
+            <span>${trend.comments}</span>
+          </div>
+          <div class="action-btn">
+            <i class="fas fa-share-alt"></i>
+            <span>${trend.shares}</span>
+          </div>
+          <div class="action-btn">
+            <i class="fas fa-bookmark"></i>
+            <span>Save</span>
+          </div>
+        </div>
+        
+        <!-- Content Info (Bottom Left) -->
+        <div class="content-info">
+          <!-- Creator Info -->
+          <div class="creator-info">
+            <div class="creator-avatar">
+              ${trend.creator.charAt(1).toUpperCase()}
+            </div>
+            <div class="creator-details">
+              <div class="creator-name">${trend.creator}</div>
+              <div class="creator-follow">1.2M followers</div>
+            </div>
+            <button class="follow-btn">Follow</button>
+          </div>
+          
+          <!-- Caption -->
+          <div class="video-caption">
+            ${trend.description}
+            <span class="hashtag"> ${trend.tag}</span>
+          </div>
+          
+          <!-- Price Section -->
+          <div class="price-section">
+            <div class="price-info">
+              <div class="price-label">Trend Value</div>
+              <div class="price-value">
+                <span class="price-symbol">P</span>
+                <span class="price-amount" id="price${trend.id}">${trend.price.toFixed(2)}</span>
+                <span class="price-change ${isUp ? 'up' : 'down'}">
+                  ${isUp ? '+' : ''}${trend.change}%
+                </span>
+              </div>
+            </div>
+            <div class="volume-info">
+              <div class="volume-label">24h Volume</div>
+              <div class="volume-value">${trend.volume}</div>
+            </div>
+          </div>
+          
+          <!-- Trade Buttons -->
+          <div class="trade-buttons" id="tradeButtons${trend.id}">
+            <button class="trade-btn buy" onclick="executeTrade(${trend.id}, 'buy')">
+              <i class="fas fa-arrow-up"></i> BUY TREND
+            </button>
+            <button class="trade-btn sell" onclick="executeTrade(${trend.id}, 'sell')">
+              <i class="fas fa-arrow-down"></i> SELL TREND
+            </button>
+          </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-container">
+          <div class="progress-bar" id="progress${trend.id}"></div>
+        </div>
+      </div>
+    `;
+    
+    feedContainer.appendChild(videoCard);
+    
+    // Get video element
+    const video = document.getElementById(`video${trend.id}`);
+    const progressBar = document.getElementById(`progress${trend.id}`);
+    
+    // Store video element
+    videoElements.push(video);
+    
+    // Setup video seeker
+    setupVideoSeeker(video, trend.id);
+    
+    // Video progress tracking
+    video.addEventListener('timeupdate', () => {
+      if (!isNaN(video.duration)) {
+        const progress = (video.currentTime / video.duration) * 100;
+        progressBar.style.width = `${progress}%`;
+      }
+    });
+    
+    // Video error handling
+    video.addEventListener('error', (e) => {
+      console.error('Error loading video:', e);
+      video.innerHTML = `
+        <div style="width:100%;height:100%;display:flex;flex-direction:column;
+                    align-items:center;justify-content:center;background:#000;
+                    color:#fff;font-size:14px;padding:20px;text-align:center;">
+          <div style="font-size:48px;margin-bottom:20px;">🎬</div>
+          <div style="font-weight:600;margin-bottom:10px;">${trend.title}</div>
+          <div style="opacity:0.7;margin-bottom:20px;">${trend.description}</div>
+          <div class="trend-badge" style="display:inline-flex;">${trend.tag}</div>
+        </div>
+      `;
+    });
+    
+    // Click handlers for video
+    const videoContainer = videoCard.querySelector('.video-container');
+    
+    // Double tap for like
+    let tapCount = 0;
+    videoContainer.addEventListener('click', (e) => {
+      if (e.target.closest('.action-buttons') || 
+          e.target.closest('.price-section') ||
+          e.target.closest('.trade-buttons') ||
+          e.target.closest('.audio-control') ||
+          e.target.closest('.creator-info') ||
+          e.target.closest('.follow-btn')) {
+        return;
+      }
+      
+      tapCount++;
+      
+      if (tapCount === 1) {
+        setTimeout(() => {
+          if (tapCount === 1) {
+            togglePlayPause(video);
+          } else {
+            handleLike(trend.id, e);
+          }
+          tapCount = 0;
+        }, 300);
+      }
+    });
+    
+    // Show trade buttons on price section click
+    const priceSection = videoCard.querySelector('.price-section');
+    priceSection.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const tradeButtons = document.getElementById(`tradeButtons${trend.id}`);
+      tradeButtons.classList.toggle('show');
+      
+      createRipple(e, priceSection);
+    });
+    
+    // Start price simulation
+    startPriceSimulation(trend.id);
+  });
+  
+  // Setup video observer for autoplay
+  setupVideoObserver();
+}
+
+// === VIDEO CONTROLS ===
+function togglePlayPause(video) {
+  videoElements.forEach(v => {
+    if (v !== video && !v.paused) {
+      v.pause();
+    }
+  });
+  
+  if (video.paused) {
+    video.play().catch(e => {
+      console.log("Autoplay blocked");
+      showToast('🔊 Tap video to play with sound');
+    });
+  } else {
+    video.pause();
+  }
+}
+
+function toggleAudio(trendId) {
+  const video = document.getElementById(`video${trendId}`);
+  const audioBtn = document.getElementById(`audio${trendId}`);
+  const icon = audioBtn.querySelector('i');
+  
+  video.muted = !video.muted;
+  
+  if (video.muted) {
+    icon.className = 'fas fa-volume-mute';
+    showToast('🔇 Sound muted');
+  } else {
+    icon.className = 'fas fa-volume-up';
+    showToast('🔊 Sound on');
+  }
+}
+
+// === LIKE HANDLER ===
+function handleLike(trendId, event) {
+  const trend = indonesianTrends.find(t => t.id === trendId);
+  const heart = document.getElementById(`heart${trendId}`);
+  const likeBtn = document.querySelector(`.like-btn[data-id="${trendId}"]`);
+  const likeCount = document.getElementById(`likeCount${trendId}`);
+  
+  trend.likes += 1;
+  likeCount.textContent = formatNumber(trend.likes);
+  
+  heart.classList.add('active');
+  likeBtn.classList.add('liked');
+  
+  if (event) {
+    createRipple(event, event.currentTarget);
+  }
+  
+  createLikeParticles(trendId);
+  
+  showToast(`❤️ You liked "${trend.title}"`);
+  
+  setTimeout(() => {
+    heart.classList.remove('active');
+  }, 1000);
+}
+
+function createRipple(event, element) {
+  const ripple = document.createElement('div');
+  ripple.className = 'ripple';
+  
+  const rect = element.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const x = event.clientX - rect.left - size / 2;
+  const y = event.clientY - rect.top - size / 2;
+  
+  ripple.style.width = ripple.style.height = size + 'px';
+  ripple.style.left = x + 'px';
+  ripple.style.top = y + 'px';
+  
+  element.appendChild(ripple);
+  
+  setTimeout(() => {
+    ripple.remove();
+  }, 600);
+}
+
+function createLikeParticles(trendId) {
+  const heart = document.getElementById(`heart${trendId}`);
+  const rect = heart.getBoundingClientRect();
+  
+  for (let i = 0; i < 8; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    
+    particle.style.left = (rect.left + rect.width / 2) + 'px';
+    particle.style.top = (rect.top + rect.height / 2) + 'px';
+    particle.style.background = 'linear-gradient(135deg, var(--secondary), var(--primary))';
+    
+    const angle = (i * 45) * Math.PI / 180;
+    const duration = Math.random() * 1 + 0.5;
+    
+    document.body.appendChild(particle);
+    
+    particle.animate([
+      { 
+        transform: 'translate(0, 0) scale(1)',
+        opacity: 1 
+      },
+      { 
+        transform: `translate(${Math.cos(angle) * 100}px, ${Math.sin(angle) * 100}px) scale(0)`,
+        opacity: 0 
+      }
+    ], {
+      duration: duration * 1000,
+      easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+    });
+    
+    setTimeout(() => {
+      particle.remove();
+    }, duration * 1000);
+  }
+}
+
+// === VIDEO OBSERVER ===
+function setupVideoObserver() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        videoElements.forEach(v => {
+          if (v !== video && !v.paused) {
+            v.pause();
+          }
+        });
+        video.play().catch(e => console.log("Autoplay blocked"));
+      }
+    });
+  }, { 
+    threshold: 0.7,
+    rootMargin: '0px 0px -100px 0px'
+  });
+  
+  videoElements.forEach(video => observer.observe(video));
+}
+
+// === PRICE SIMULATION ===
+function startPriceSimulation(trendId) {
+  const trend = indonesianTrends.find(t => t.id === trendId);
+  const priceElement = document.getElementById(`price${trendId}`);
+  const changeElement = document.querySelector(`#video${trendId} ~ .content-info .price-change`);
+  
+  setInterval(() => {
+    const volatility = 0.4 + Math.random() * 0.3;
+    const change = (Math.random() - 0.5) * volatility;
+    const bias = trend.change > 0 ? 0.1 : -0.1;
+    trend.price += change + bias;
+    
+    trend.price = Math.max(80, Math.min(500, trend.price));
+    
+    priceElement.style.transform = 'scale(1.1)';
+    setTimeout(() => {
+      priceElement.style.transform = 'scale(1)';
+    }, 200);
+    
+    priceElement.textContent = trend.price.toFixed(2);
+    
+    const newChange = ((trend.price - 200) / 200) * 100;
+    trend.change = parseFloat(newChange.toFixed(1));
+    
+    const isUpNow = trend.change >= 0;
+    changeElement.textContent = `${isUpNow ? '+' : ''}${trend.change}%`;
+    changeElement.className = `price-change ${isUpNow ? 'up' : 'down'}`;
+    
+    changeElement.style.animation = 'none';
+    setTimeout(() => {
+      changeElement.style.animation = 'textGlow 0.5s ease';
+    }, 10);
+    
+  }, 2500 + Math.random() * 1500);
+}
+
+// === TRADE EXECUTION ===
+function executeTrade(trendId, type) {
+  const trend = indonesianTrends.find(t => t.id === trendId);
+  const action = type === 'buy' ? 'BELI' : 'JUAL';
+  const amount = (Math.random() * 5000 + 1000).toFixed(0);
+  
+  showToast(`✅ ${action} ${trend.tag} senilai P${amount} berhasil dieksekusi!`);
+  
+  const tradeButtons = document.getElementById(`tradeButtons${trendId}`);
+  tradeButtons.classList.remove('show');
+  
+  if (type === 'buy') {
+    trend.price *= 1.02;
+    trend.likes += Math.floor(Math.random() * 50) + 20;
+    document.getElementById(`likeCount${trendId}`).textContent = formatNumber(trend.likes);
+  } else {
+    trend.price *= 0.98;
+  }
+  
+  const priceElement = document.getElementById(`price${trendId}`);
+  priceElement.style.transform = 'scale(1.2)';
+  priceElement.style.color = type === 'buy' ? 'var(--accent-light)' : 'var(--danger)';
+  
+  setTimeout(() => {
+    priceElement.style.transform = 'scale(1)';
+    priceElement.textContent = trend.price.toFixed(2);
+    setTimeout(() => {
+      priceElement.style.color = '';
+    }, 1000);
+  }, 300);
+  
+  createTradeEffect(trendId, type);
+}
+
+function createTradeEffect(trendId, type) {
+  const container = document.querySelector(`.video-card[data-id="${trendId}"] .video-container`);
+  const effect = document.createElement('div');
+  
+  effect.style.position = 'absolute';
+  effect.style.inset = '0';
+  effect.style.borderRadius = '32px';
+  effect.style.pointerEvents = 'none';
+  effect.style.zIndex = '5';
+  effect.style.background = type === 'buy' 
+    ? 'rgba(16, 185, 129, 0.1)' 
+    : 'rgba(239, 68, 68, 0.1)';
+  effect.style.border = `2px solid ${type === 'buy' ? 'var(--accent)' : 'var(--danger)'}`;
+  effect.style.opacity = '0';
+  
+  container.appendChild(effect);
+  
+  effect.animate([
+    { opacity: 0, transform: 'scale(0.95)' },
+    { opacity: 1, transform: 'scale(1)' },
+    { opacity: 0, transform: 'scale(1.05)' }
+  ], {
+    duration: 800,
+    easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+  });
+  
+  setTimeout(() => {
+    effect.remove();
+  }, 800);
+}
+
+// === OVERLAY SYSTEM ===
+function loadOverlayContent(view) {
+  let title = '';
+  let content = '';
+  
+  switch(view) {
+    case 'settings':
+      title = '⚙️ Settings';
+      content = `
+        <div style="max-height: 60vh; overflow-y: auto; padding-right: 10px;">
+          <div style="margin-bottom: 30px;">
+            <div style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">
+              Account Settings
+            </div>
+            <div class="trend-card" style="margin-bottom: 10px; cursor: pointer;">
+              <div>Privacy & Security</div>
+              <i class="fas fa-chevron-right" style="opacity: 0.5;"></i>
+            </div>
+            <div class="trend-card" style="margin-bottom: 10px; cursor: pointer;">
+              <div>Notification Preferences</div>
+              <i class="fas fa-chevron-right" style="opacity: 0.5;"></i>
+            </div>
+            <div class="trend-card" style="cursor: pointer;">
+              <div>Payment Methods</div>
+              <i class="fas fa-chevron-right" style="opacity: 0.5;"></i>
+            </div>
+          </div>
+          
+          <div style="margin-bottom: 30px;">
+            <div style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">
+              Trading Preferences
+            </div>
+            <div class="trend-card" style="margin-bottom: 10px;">
+              <div>Risk Level: <span class="up">Moderate</span></div>
+              <i class="fas fa-sliders-h" style="opacity: 0.5;"></i>
+            </div>
+            <div class="trend-card">
+              <div>Auto-Trade: <span class="down">Disabled</span></div>
+              <div style="width: 50px; height: 26px; background: rgba(255,255,255,0.1); border-radius: 13px; position: relative;">
+                <div style="position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 3px; left: 3px;"></div>
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <div style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">
+              App Preferences
+            </div>
+            <div class="trend-card" style="margin-bottom: 10px;">
+              <div>Dark Mode: <span class="up">On</span></div>
+              <div style="width: 50px; height: 26px; background: var(--accent); border-radius: 13px; position: relative;">
+                <div style="position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 3px; right: 3px;"></div>
+              </div>
+            </div>
+            <div class="trend-card" style="margin-bottom: 10px;">
+              <div>Auto-play Videos</div>
+              <div style="width: 50px; height: 26px; background: var(--accent); border-radius: 13px; position: relative;">
+                <div style="position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 3px; right: 3px;"></div>
+              </div>
+            </div>
+            <div class="trend-card">
+              <div>Sound Effects</div>
+              <div style="width: 50px; height: 26px; background: var(--accent); border-radius: 13px; position: relative;">
+                <div style="position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 3px; right: 3px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      break;
+      
+    default:
+      title = view.charAt(0).toUpperCase() + view.slice(1);
+      content = `
+        <div style="text-align: center; padding: 60px 20px;">
+          <div style="font-size: 64px; margin-bottom: 20px;">
+            ${getViewIcon(view)}
+          </div>
+          <div style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">
+            ${title}
+          </div>
+          <div style="opacity: 0.7; margin-bottom: 30px;">
+            This feature is coming soon in next update!
+          </div>
+          <button class="trade-btn buy" onclick="closeOverlay()" 
+                  style="width: 200px; margin: 0 auto;">
+            Got it!
+          </button>
+        </div>
+      `;
+  }
+  
+  overlay.innerHTML = `
+    <div class="overlay-content">
+      <div class="overlay-header">
+        <div class="overlay-title">${title}</div>
+        <div class="close-overlay" onclick="closeOverlay()">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      ${content}
+    </div>
+  `;
+  
+  overlay.classList.add('active');
+}
+
+function getViewIcon(view) {
+  const icons = {
+    discover: '🔍',
+    trending: '🔥',
+    following: '👥',
+    leaderboard: '🏆',
+    portfolio: '📊',
+    watchlist: '⭐',
+    analytics: '📈',
+    messages: '💬',
+    notifications: '🔔',
+    friends: '👋',
+    groups: '👨‍👩‍👧‍👦',
+    saved: '💾',
+    history: '🕒',
+    liked: '❤️',
+    profile: '👤',
+    wallet: '💰',
+    help: '❓'
+  };
+  return icons[view] || '✨';
+}
+
+// === CREATE MODAL ===
+function openCreateModal() {
+  createModal.classList.add('active');
+}
+
+function closeCreateModal() {
+  createModal.classList.remove('active');
+}
+
+function closeOverlay() {
+  overlay.classList.remove('active');
+}
+
+// === UTILITY FUNCTIONS ===
+function showToast(message) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = message;
+  document.body.appendChild(toast);
+  
+  toast.style.animation = 'slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+  
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(100px)';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function formatNumber(num) {
+  if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+  if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+  return num.toString();
+}
+
+// === EVENT LISTENERS ===
+function setupEventListeners() {
+  // Menu items click
+  document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', function() {
+      const view = this.dataset.view;
+      
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+      
+      loadOverlayContent(view);
+    });
+  });
+  
+  // Close overlay when clicking background
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      closeOverlay();
+    }
+  });
+  
+  // Create button
+  createBtn.addEventListener('click', openCreateModal);
+  
+  // Close create modal when clicking background
+  createModal.addEventListener('click', (e) => {
+    if (e.target === createModal) {
+      closeCreateModal();
+    }
+  });
+  
+  // AI Assistant
+  aiAssistant.addEventListener('click', () => {
+    loadOverlayContent('ai');
+    overlay.querySelector('.overlay-title').textContent = '🤖 AI Assistant';
+    overlay.querySelector('.overlay-content > div:last-child').innerHTML = `
+      <div style="text-align: center; padding: 40px 20px;">
+        <div style="font-size: 64px; margin-bottom: 20px; animation: float 6s ease-in-out infinite;">🤖</div>
+        <div style="font-size: 24px; font-weight: 700; margin-bottom: 10px;">
+          PULZZE AI Assistant
+        </div>
+        <div style="opacity: 0.7; margin-bottom: 30px;">
+          Your intelligent trading companion
+        </div>
+        
+        <div class="trend-card" style="margin-bottom: 15px; text-align: left; cursor: pointer;"
+             onclick="showToast('Analyzing market trends...')">
+          <div>
+            <div style="font-weight: 600; margin-bottom: 4px;">Market Analysis</div>
+            <div style="font-size: 12px; opacity: 0.7;">Get real-time insights</div>
+          </div>
+          <i class="fas fa-chart-line" style="font-size: 20px;"></i>
+        </div>
+        
+        <div class="trend-card" style="margin-bottom: 15px; text-align: left; cursor: pointer;"
+             onclick="showToast('Generating trade recommendations...')">
+          <div>
+            <div style="font-weight: 600; margin-bottom: 4px;">Trade Recommendations</div>
+            <div style="font-size: 12px; opacity: 0.7;">AI-powered suggestions</div>
+          </div>
+          <i class="fas fa-lightbulb" style="font-size: 20px;"></i>
+        </div>
+        
+        <div class="trend-card" style="text-align: left; cursor: pointer;"
+             onclick="showToast('Optimizing your portfolio...')">
+          <div>
+            <div style="font-weight: 600; margin-bottom: 4px;">Portfolio Optimization</div>
+            <div style="font-size: 12px; opacity: 0.7;">Maximize your returns</div>
+          </div>
+          <i class="fas fa-robot" style="font-size: 20px;"></i>
+        </div>
+      </div>
+    `;
+  });
+  
+  // Like buttons
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.like-btn')) {
+      const trendId = parseInt(e.target.closest('.like-btn').dataset.id);
+      handleLike(trendId, e);
+    }
+  });
+  
+  // Follow buttons
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.follow-btn')) {
+      const btn = e.target.closest('.follow-btn');
+      const wasFollowing = btn.textContent === 'Following';
+      
+      btn.textContent = wasFollowing ? 'Follow' : 'Following';
+      btn.style.background = wasFollowing 
+        ? 'rgba(255, 255, 255, 0.1)' 
+        : 'linear-gradient(135deg, var(--primary), var(--secondary))';
+      
+      showToast(wasFollowing ? 'Unfollowed' : 'Followed successfully!');
+    }
+  });
+}
+
+// === INITIALIZE APP ===
+window.addEventListener('DOMContentLoaded', initApp);
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+    e.preventDefault();
+    const currentVideo = document.querySelector('.video-card:is(:hover, :focus-within) video');
+    if (currentVideo) {
+      togglePlayPause(currentVideo);
+    }
+  }
+  
+  if (e.code === 'KeyL' && document.activeElement.tagName !== 'INPUT') {
+    e.preventDefault();
+    const currentCard = document.querySelector('.video-card:is(:hover, :focus-within)');
+    if (currentCard) {
+      const trendId = parseInt(currentCard.dataset.id);
+      handleLike(trendId);
+    }
+  }
+  
+  if (e.code === 'KeyM' && document.activeElement.tagName !== 'INPUT') {
+    e.preventDefault();
+    const currentVideo = document.querySelector('.video-card:is(:hover, :focus-within) video');
+    if (currentVideo) {
+      const trendId = parseInt(currentVideo.id.replace('video', ''));
+      toggleAudio(trendId);
+    }
+  }
+  
+  if (e.code === 'KeyR' && document.activeElement.tagName !== 'INPUT') {
+    e.preventDefault();
+    refreshBtn.click();
+  }
+});
+</script>
+</body>
+</html>
